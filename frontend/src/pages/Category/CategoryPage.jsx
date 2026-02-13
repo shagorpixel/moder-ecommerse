@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import productsData from '../../data/data';
-import ProductCards from '../shop/ProductCards';
+import ProductsCards from '../shop/ProductsCards';
 
-const CategoryPage = () => {
+const CategoryPage = ({slice}) => {
   const { id: categoryId } = useParams();
 
   const [products,setProducts] = useState([]);
@@ -25,7 +25,7 @@ const CategoryPage = () => {
       {/* Filters and Sort */}
 
       {/* Products Grid */}
-      <ProductCards products={products} />
+      <ProductsCards products={products} />
     </div>
   )
 }

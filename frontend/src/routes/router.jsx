@@ -3,14 +3,17 @@ import App from "../App";
 import HomePage from "../pages/home/HomePage";
 import ShopPage from "../pages/shop/ShopPage";
 import CategoryPage from "../pages/Category/CategoryPage";
+import ErrorePage from "../components/ErrorePage";
 const router = createBrowserRouter([
     {
         path:'/',
         element:<App />,
+        errorElement:<ErrorePage />,
         children:[
             {
                 path:'/',
-                element:<HomePage />
+                element:<HomePage />,
+                
             },
             {
                 path:'/shop',
