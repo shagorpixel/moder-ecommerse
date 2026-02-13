@@ -5,11 +5,6 @@ const userSchema = new mongoose.Schema({
         required:true,
         type:String,
     },
-    userName:{
-        unique:true,
-        required:true,
-        type:String,
-    },
     email:{
         required:true,
         type:String,
