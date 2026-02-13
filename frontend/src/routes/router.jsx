@@ -4,6 +4,8 @@ import HomePage from "../pages/home/HomePage";
 import ShopPage from "../pages/shop/ShopPage";
 import CategoryPage from "../pages/Category/CategoryPage";
 import ErrorePage from "../components/ErrorePage";
+import LoginPage from "../components/LoginPage";
+import RegisterPage from "../components/RegisterPage";
 const router = createBrowserRouter([
     {
         path:'/',
@@ -24,6 +26,14 @@ const router = createBrowserRouter([
                 element:<CategoryPage />
             },
         ]
+    },
+    {
+        path:'/login',
+        element:<LoginPage />,
+    },
+    {
+        path:'/register',
+        element:<RegisterPage />,
     }
 ])
 export default router;
