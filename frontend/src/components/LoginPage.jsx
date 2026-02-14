@@ -24,7 +24,7 @@ const LoginPage = () => {
       if(response.success){
         alert(response.message);
         setData(initialUserData);
-        dispatch(setUser({user:response.user}));
+        dispatch(setUser({user:response.data.user}));
         navigate("/");
       }
     }

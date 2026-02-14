@@ -17,8 +17,6 @@ const HomePage = () => {
      <DealsSection />
      <BlogSection />
      <FeaturesSection />
-
-     <Footer />
     </div>
   )
 }
