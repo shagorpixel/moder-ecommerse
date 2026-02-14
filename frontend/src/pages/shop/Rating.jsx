@@ -8,8 +8,8 @@ const Rating = ({ rating }) => {
   }
   return (
     <div className="flex items-center mt-2 text-yellow-500">
-      {ratingArray.map((rat) =>
-        rat ? <IoIosStar /> : <FaRegStarHalfStroke />,
+      {ratingArray.map((rat,index) =>
+        rat ? <IoIosStar key={index} /> : < FaRegStarHalfStroke key={index}  />,
       )}
       <span className="text-gray-600 text-sm ml-2">({rating})</span>
     </div>

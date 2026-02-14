@@ -1,15 +1,37 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
 
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useLoginUserMutation } from "../redux/Feater/auth/authApi";
+import { useDispatch } from "react-redux";
+import { setUser } from "../redux/Feater/auth/authSlice";
+  const initialUserData = {
+    email: "",
+    password: ""
+  }
 const LoginPage = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
-  const handleSubmit = (e) => {
+  const [data,setData] = useState(initialUserData);
+  const [loginUser,{isLoading,error}] = useLoginUserMutation();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const changeHandler=(e)=>{
+    setData(prev=>({...prev,[e.target.name]:e.target.value}))
+  }
+  
+  const handleSubmit=async (e)=>{
     e.preventDefault();
-    // Handle login logic here
-    console.log("Login attempted with:", { email, password });
-  };
+    try{
+      const response = await loginUser(data).unwrap();
+      if(response.success){
+        alert(response.message);
+        setData(initialUserData);
+        dispatch(setUser({user:response.user}));
+        navigate("/");
+      }
+    }
+    catch(error){
+      alert(error.data.message || "Login failed. Please try again.");
+    } 
+  } 
 
   return (
     <div className="min-h-screen bg-white flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
@@ -29,14 +51,11 @@ const LoginPage = () => {
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Email */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                Email Address
-              </label>
               <input
-                id="email"
                 type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                name="email"
+                value={data.email}
+                onChange={changeHandler}
                 placeholder="you@example.com"
                 required
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
@@ -45,25 +64,15 @@ const LoginPage = () => {
 
             {/* Password */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
-                Password
-              </label>
               <input
-                id="password"
                 type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                name="password"
+                value={data.password}
+                onChange={changeHandler}
                 placeholder="••••••••"
                 required
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
               />
-            </div>
-
-            {/* Forgot Password */}
-            <div className="text-right">
-              <a href="#" className="text-sm text-primary hover:text-secondary transition">
-                Forgot password?
-              </a>
             </div>
 
             {/* Login Button */}

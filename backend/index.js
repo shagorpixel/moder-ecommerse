@@ -6,7 +6,11 @@ import userRouter from "./src/users/user.route.js";
 const PORT = process.env.PORT || 5000;
 const app = express();
 app.use(express.json());
-app.use(cors());
+
+app.use(cors({
+    credentials:true,
+    origin:"http://localhost:5173"
+}));
 connectDB();
 app.get('/',(req,res)=>{
     res.send("All Time Bazar Server is Running");

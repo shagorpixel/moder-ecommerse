@@ -1,14 +1,35 @@
 import React, { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { HiOutlineMenu, HiOutlineX } from "react-icons/hi";
 import { HiOutlineSearch } from "react-icons/hi";
 import { HiOutlineShoppingCart } from "react-icons/hi";
 import { HiOutlineUser } from "react-icons/hi";
+import { useSelector } from "react-redux";
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const { user } = useSelector((state) => state.auth);
+  const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
+  const toggleisUserDropdown = () => {
+    setIsUserDropdownOpen(prev=>!prev);
+  };
+  const userDropdownMenus = [
+    { label: "Dashboard", path: "/dashboard" },
+    { label: "Profile", path: "/dashboard/profile" },
+    { label: "Payments", path: "/dashboard/payments" },
+    { label: "Orders", path: "/dashboard/orders" },
+  ];
+  const adminDropdownMenus = [
+    { label: "Dashboard", path: "/dashboard/admin" },
+    { label: "Manage Items", path: "/dashboard/manage-products" },
+    { label: "All Orders", path: "/dashboard/manage-orders" },
+    { label: "Add Product", path: "/dashboard/add-product" },
+  ];
 
+  // role based dropdown menu
+  const userDrowpdown =
+    user?.role === "admin" ? [...adminDropdownMenus] : [...userDropdownMenus];
   const handleSearch = (e) => {
     e.preventDefault();
     console.log("Searching for:", searchQuery);
@@ -23,7 +44,7 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="bg-white shadow-md sticky top-0 z-50">
+    <nav className="bg-white shadow-md sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo and Mobile Menu Toggle */}
@@ -87,7 +108,7 @@ const Navbar = () => {
           </div>
 
           {/* Icons: Cart and User */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-4 relative">
             {/* Cart Icon */}
             <button className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full relative">
               <HiOutlineShoppingCart className="h-5 w-5" />
@@ -95,11 +116,52 @@ const Navbar = () => {
                 3
               </span>
             </button>
-            {/* User Icon (hidden on smallest) */}
-            <button className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full hidden sm:block">
-              <HiOutlineUser className="h-5 w-5" />
-            </button>
+
+            {/* User Icon and Dropdown */}
+            <div className="relative">
+              {/* User Icon (hidden on smallest) */}
+              {user ? (
+                user.profileImage ? (
+                  <img
+                  onClick={toggleisUserDropdown}
+                    src={user.profileImage}
+                    alt="Profile"
+                    className="h-8 w-8 rounded-full object-cover cursor-pointer"
+                  />
+                ) : (
+                  <img onClick={toggleisUserDropdown}
+                    src="https://media.istockphoto.com/id/2171382633/vector/user-profile-icon-anonymous-person-symbol-blank-avatar-graphic-vector-illustration.jpg?s=612x612&w=0&k=20&c=ZwOF6NfOR0zhYC44xOX06ryIPAUhDvAajrPsaZ6v1-w="
+                    alt="Profile"
+                    className="h-8 w-8 rounded-full object-cover cursor-pointer"
+                  />
+                )
+              ) : (
+                <Link
+                  to="/login"
+                  className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full hidden sm:block"
+                >
+                  <HiOutlineUser className="h-5 w-5" />
+                </Link>
+              )}
+
+              {/* Dropdown Menu */}
+              {isUserDropdownOpen && (
+                <ul className="absolute right-0 top-full mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-2xl overflow-hidden z-50">
+                  {userDrowpdown.map((menu) => (
+                    <li key={menu.label}>
+                      <Link
+                        to={menu.path}
+                        className="block px-5 py-3 text-sm text-gray-700 hover:text-primary hover:bg-gray-50 transition-colors"
+                      >
+                        {menu.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
+          
         </div>
 
         {/* Mobile Search Bar (visible below md) */}
@@ -145,7 +207,9 @@ const Navbar = () => {
             </div>
           </div>
         )}
+        
       </div>
+      
     </nav>
   );
 };

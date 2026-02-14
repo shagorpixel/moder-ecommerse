@@ -64,7 +64,7 @@ const loginUser = async(req,res)=>{
     const token = jwt.sign({
       id:existingUser._id
     },process.env.JWT_SECRET);
-    res.cookie("token",token);
+    res.cookie("token",token,);
     res.status(200).json({
       success:true,
       message:"User Logged In Successfully", 

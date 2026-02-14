@@ -1,15 +1,36 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-
+import { Link, useNavigate } from "react-router-dom";
+import { useRegisterUserMutation } from "../redux/Feater/auth/authApi";
+const initialUserData = {
+  name: "",
+  email: "",
+  password: ""  
+}
 const RegisterPage = () => {
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [userData, setUserData] = useState(initialUserData);
+  const [errormessage, setErrorMessage] = useState("");
+  const [registerUser, { isLoading, error }] = useRegisterUserMutation();
+  const navigate = useNavigate();
+  const changeHandler = (e) => {
+    setUserData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Handle registration logic here
-    console.log("Registration attempted with:", { fullName, email, password });
+    if(!userData.name || !userData.email || !userData.password){
+      setErrorMessage("All fields are required.");
+      return;
+    }
+    try{
+      const response = await registerUser(userData).unwrap();
+      if(response.success){
+        alert(response.message);
+        setUserData(initialUserData);
+        navigate("/login");
+      }
+    }catch(error){
+      console.log(error.data.message || "Registration failed. Please try again.");
+    } 
   };
 
   return (
@@ -30,71 +51,43 @@ const RegisterPage = () => {
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Full Name */}
             <div>
-              <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-1">
-                Full Name
-              </label>
+             
               <input
-                id="fullName"
+                name="name"
                 type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                value={userData.name}
+                onChange={changeHandler}
                 placeholder="John Doe"
-                required
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
               />
             </div>
 
             {/* Email */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                Email Address
-              </label>
               <input
-                id="email"
+                name="email"
                 type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={userData.email}
+                onChange={changeHandler}
                 placeholder="you@example.com"
-                required
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
               />
             </div>
 
             {/* Password */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
-                Password
-              </label>
+            
               <input
-                id="password"
+                name="password"
                 type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                value={userData.password}
+                onChange={changeHandler}
                 placeholder="••••••••"
-                required
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
               />
             </div>
 
-            {/* Terms */}
-            <div className="flex items-center">
-              <input
-                id="terms"
-                type="checkbox"
-                className="h-4 w-4 text-primary border-gray-300 rounded focus:ring-primary"
-                required
-              />
-              <label htmlFor="terms" className="ml-2 block text-sm text-gray-600">
-                I agree to the{' '}
-                <a href="#" className="text-primary hover:text-secondary">
-                  Terms
-                </a>{' '}
-                and{' '}
-                <a href="#" className="text-primary hover:text-secondary">
-                  Privacy Policy
-                </a>
-              </label>
-            </div>
+            {errormessage && <p className="text-red-500 text-sm">{errormessage}</p>}
 
             {/* Register Button */}
             <button
