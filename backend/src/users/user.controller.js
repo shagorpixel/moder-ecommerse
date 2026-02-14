@@ -83,4 +83,46 @@ const getAllUser = async(req,res)=>{
     return errorResponse(res,500,error.message);
   }
 }
-export { registerUser,loginUser,logOutUser,getAllUser };
+//Delete User Controller
+const deleteUserByAdmin = async(req,res)=>{
+  try{
+    const userId = req.params.id;
+    await userModel.findByIdAndDelete(userId);
+    return successResponse(res,200,"User Deleted Successfully");
+  }catch(error){
+    return errorResponse(res,500,error.message);
+  }
+}
+// Update User Role By Admin
+const updateUserRoleByAdmin = async(req,res)=>{
+  try{
+    const userId = req.params.id;
+    const {role} = req.body;
+    await userModel.findByIdAndUpdate(userId,{role},{new:true});
+    return successResponse(res,200,"User Role Updated Successfully");
+  }catch(error){
+    return errorResponse(res,500,error.message);
+  }
+}
+// update User Controller
+const updateUser = async(req,res)=>{
+  try{
+    const userId = req.userId;
+    const {name,email,password,bio,profession,profileImage} = req.body;
+    if(req.body.role){
+      return errorResponse(res,403,"Only Admin Can Update Role");
+    }
+    const updateData = {};
+    if(name) updateData.name = name;
+    if(email) updateData.email = email;
+    if(password) updateData.password = await bcrypt.hash(password,10);
+    if(bio) updateData.bio = bio;
+    if(profession) updateData.profession = profession;
+    if(profileImage) updateData.profileImage = profileImage;
+    const updatedUser = await userModel.findByIdAndUpdate(userId,updateData,{new:true}).select("-password");
+    return successResponse(res,200,"User Updated Successfully",{user:updatedUser});
+  }catch(error){
+    return errorResponse(res,500,error.message);
+  }
+}
+export { registerUser,loginUser,logOutUser,getAllUser,deleteUserByAdmin,updateUserRoleByAdmin,updateUser};  
