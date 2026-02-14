@@ -86,5 +86,18 @@ const loginUser = async(req,res)=>{
     });
   }
 }
-
-export { registerUser,loginUser };
+const logOutUser = async(req,res)=>{
+  try{
+    res.clearCookie("token");
+    res.status(200).json({
+      success:true,
+      message:"User Logged Out Successfully"
+    })
+  }catch(error){
+    res.status(500).json({
+      success:false,
+      message:error.message
+    })
+  }
+}
+export { registerUser,loginUser,logOutUser };

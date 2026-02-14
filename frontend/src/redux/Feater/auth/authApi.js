@@ -22,8 +22,16 @@ const authApi = createApi({
                 method:"POST",
                 body:credentials
             })
+        }),
+        logOutUser:build.mutation({
+            query:()=>{
+                return{
+                    url:"/logout",
+                    method:"POST",
+                }
+            }
         })
     })
 });
-export const { useRegisterUserMutation, useLoginUserMutation } = authApi;
+export const { useRegisterUserMutation, useLoginUserMutation, useLogOutUserMutation } = authApi;
 export default authApi;

@@ -1,16 +1,35 @@
 import React, { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { HiOutlineMenu, HiOutlineX } from "react-icons/hi";
 import { HiOutlineSearch } from "react-icons/hi";
 import { HiOutlineShoppingCart } from "react-icons/hi";
 import { HiOutlineUser } from "react-icons/hi";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useLogOutUserMutation } from "../redux/Feater/auth/authApi";
+import { removeUserFromLocalStorage } from "../redux/Feater/auth/authSlice";
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const { user } = useSelector((state) => state.auth);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
+  const navigate = useNavigate();
+  const [logOutUser] = useLogOutUserMutation();
+  const dispatch = useDispatch();
+  const handleLogout = async ()=>{
+    try{
+      const response = await logOutUser().unwrap();
+      if(response.success){
+        dispatch(removeUserFromLocalStorage());
+        navigate("/");
+        alert(response.message);
+        setIsUserDropdownOpen(false);
+      }
+    }catch(error){
+      alert(error.message || "Logout failed. Please try again.");
+    }
+  }
+
   const toggleisUserDropdown = () => {
     setIsUserDropdownOpen(prev=>!prev);
   };
@@ -63,7 +82,7 @@ const Navbar = () => {
             {/* Brand Logo */}
             <div className="flex-shrink-0 ml-2 lg:ml-0">
               <a href="/" className="text-2xl font-bold text-gray-800">
-                Shop<span className="text-primary">Hub</span>
+                Alltime<span className="text-primary">Bazar</span>
               </a>
             </div>
           </div>
@@ -150,6 +169,7 @@ const Navbar = () => {
                   {userDrowpdown.map((menu) => (
                     <li key={menu.label}>
                       <Link
+                      onClick={()=>setIsMobileMenuOpen(false)}
                         to={menu.path}
                         className="block px-5 py-3 text-sm text-gray-700 hover:text-primary hover:bg-gray-50 transition-colors"
                       >
@@ -157,6 +177,11 @@ const Navbar = () => {
                       </Link>
                     </li>
                   ))}
+                 
+                    <li onClick={handleLogout} className="block w-full px-5 py-3 text-sm text-gray-700 hover:text-primary hover:bg-gray-50 transition-colors cursor-pointer font-semibold">
+                      Logout
+                    </li>
+                
                 </ul>
               )}
             </div>

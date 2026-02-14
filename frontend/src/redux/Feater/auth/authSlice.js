@@ -22,12 +22,13 @@ const authSlice = createSlice({
             state.user = action.payload.user;
             localStorage.setItem("user",JSON.stringify(action.payload.user));
         },
-        logOutUser:(state)=>{
+        removeUserFromLocalStorage:(state)=>{
             state.user = null;
             localStorage.removeItem("user");
+            console.log("User removed from localStorage");
         }
     }
 })
 
-export const {setUser,logOutUser} = authSlice.actions;
+export const {setUser,removeUserFromLocalStorage} = authSlice.actions;
 export default authSlice.reducer;
