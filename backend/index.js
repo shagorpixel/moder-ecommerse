@@ -4,6 +4,7 @@ import dotenv from "dotenv/config";
 import connectDB from "./Config/connectDb.js";
 import userRouter from "./src/users/user.route.js";
 import categoryRoute from "./src/category/category.route.js";
+import productRoute from "./src/products/product.route.js";
 const PORT = process.env.PORT || 5000;
 const app = express();
 app.use(express.json());
@@ -18,6 +19,7 @@ app.get('/',(req,res)=>{
 });
 app.use('/api/auth',userRouter);
 app.use('/api/category',categoryRoute);
+app.use('/api/product',productRoute);
 app.listen(PORT,()=>{
     console.log(`Server is running on http://127.0.0.1:${PORT}`);
 });

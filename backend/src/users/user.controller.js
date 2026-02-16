@@ -2,13 +2,12 @@ import jwt from "jsonwebtoken";
 import userModel from "./user.model.js";
 import bcrypt from "bcrypt";
 import { errorResponse, successResponse } from "../utlis/response.js";
+import { checkRequiredFields } from "../utlis/checkRequiredFields.js";
 // register User Controller
 const registerUser = async (req, res) => {
   try {
     const { name, email, password } = req.body;
-    if (!name || !email || !password) {
-      return errorResponse(res,400,"All Fields are Required");
-    }
+    checkRequiredFields(req,res,"name","email","password");
     // Check Exists User
     const existingUser = await userModel.findOne({email:email});
     if(existingUser){
@@ -78,7 +77,7 @@ const logOutUser = async(req,res)=>{
 const getAllUser = async(req,res)=>{
   try{
     const users = await userModel.find({},"-password").sort({createdAt:-1});
-    return successResponse(res,200,"All Users",{users});
+    return successResponse(res,200,"All Users",users);
   }catch(error){
     return errorResponse(res,500,error.message);
   }
@@ -120,7 +119,7 @@ const updateUser = async(req,res)=>{
     if(profession) updateData.profession = profession;
     if(profileImage) updateData.profileImage = profileImage;
     const updatedUser = await userModel.findByIdAndUpdate(userId,updateData,{new:true}).select("-password");
-    return successResponse(res,200,"User Updated Successfully",{user:updatedUser});
+    return successResponse(res,200,"User Updated Successfully",updatedUser);
   }catch(error){
     return errorResponse(res,500,error.message);
   }

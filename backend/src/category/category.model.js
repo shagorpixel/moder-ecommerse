@@ -9,7 +9,7 @@ const categorySchema = new mongoose.Schema({
     description: {
         type: String,
     },
-    userId: {
+    user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
         required:true

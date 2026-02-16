@@ -8,6 +8,6 @@ categoryRoute.get('/',getAllCategory)
 // Create Category
 categoryRoute.post('/',verifyUserMiddleware,verifyAdminMiddleware,crateCategory);
 // Update Category
-categoryRoute.put('/update/:id',updateCategory);
+categoryRoute.put('/update/:id',verifyUserMiddleware,verifyAdminMiddleware,updateCategory);
 
 export default categoryRoute;
