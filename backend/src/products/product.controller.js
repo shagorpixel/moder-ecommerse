@@ -1,3 +1,4 @@
+import ReviewModel from "../reviews/review.model.js";
 import { checkRequiredFields } from "../utlis/checkRequiredFields.js";
 import { errorResponse, successResponse } from "../utlis/response.js";
 import { ProductModel } from "./product.model.js";
@@ -51,7 +52,8 @@ const getSingleProduct = async(req,res)=>{
         if(!product){
             errorResponse(res,404,"Product Not Found");
         }
-        successResponse(res,200,"Product Find Successfully",product);
+        const reviews = await ReviewModel.find({product:product._id});
+        successResponse(res,200,"Product Find Successfully",{product,reviews});
     }catch(error){
         errorResponse(res,500,error.message);
     }
@@ -72,6 +74,7 @@ const deleteProduct = async (req,res)=>{
     try{
         const productId = req.params.id;
         await ProductModel.findByIdAndDelete(productId);
+        await ReviewModel.deleteMany({product:productId});
         successResponse(res,200,"Product Delete Successfully");
     }catch(error){
         errorResponse(res,500,error.message);
