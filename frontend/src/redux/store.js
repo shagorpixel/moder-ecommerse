@@ -3,13 +3,15 @@ import authApi from "./Feater/auth/authApi";
 import authSlice from "./Feater/auth/authSlice";
 import productApi from "./Feater/Product/productApi";
 import reviewApi from "./Feater/reviews/reviewApi";
+import categoryApi from "./Feater/category/categoryApi";
 const store = configureStore({
     reducer:{
         [authApi.reducerPath]:authApi.reducer,
         [productApi.reducerPath]:productApi.reducer,
         [reviewApi.reducerPath]:reviewApi.reducer,
+        [categoryApi.reducerPath]:categoryApi.reducer,
         auth: authSlice
     },
-    middleware:(getDefaultMiddleware)=>getDefaultMiddleware().concat(authApi.middleware,productApi.middleware,reviewApi.middleware)
+    middleware:(getDefaultMiddleware)=>getDefaultMiddleware().concat(authApi.middleware,productApi.middleware,reviewApi.middleware,categoryApi.middleware)
 });
 export default store;
