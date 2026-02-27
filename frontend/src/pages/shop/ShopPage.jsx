@@ -6,43 +6,64 @@ import { useGetAllCategoryQuery } from "../../redux/Feater/category/categoryApi"
 
 const ShopPage = () => {
   // Static data for design only
-  const [productPerPage, setProductPerPage] = useState(8);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [selectedCategory,setSelectedCategory] = useState("All");
-  const [color,SetColor] = useState("All")
-  const [priceRange,setPriceRange] = useState({
-    minPrice:"",
-    maxPrice:""
-  })
-  const SetPriceRangeHandle = (e)=>{
-    setPriceRange(prev=>({...prev,[e.target.name]:e.target.value}));
-  }
-  console.log(priceRange);
+ 
+  const iniTIalFilterProduct = {
+    category: "All",
+    color: "All",
+    minPrice: "",
+    maxPrice: "",
+    page: 1,
+    limit: 8,
+  };
 
-  const { data: response, isLoading, error } = useFetchAllProductsQuery({
-    category:selectedCategory,
-    limit:productPerPage,
-    color:color,
-    minPrice: !isNaN(priceRange.minPrice)?priceRange.minPrice:"",
-    maxPrice: !isNaN(priceRange.maxPrice)?priceRange.maxPrice:""
-  });
+  const [filterProducts, setFilterProducts] = useState(iniTIalFilterProduct);
+  const clearFilters = ()=>{
+    setFilterProducts(iniTIalFilterProduct)
+  }
+  const setPage = (pageNumber) => {
+    setFilterProducts((prev) => ({ ...prev, page: pageNumber }));
+  };
+  const setCategoryHandle = (category) => {
+    setFilterProducts((prev) => ({ ...prev, category: category }));
+    setPage(1);
+  };
+
+  // Set Price Handle
+  const SetPriceRangeHandle = (e) => {
+    setFilterProducts((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setPage(1);
+  };
+
+  const changeColorHandle = (color) => {
+    setFilterProducts((prev) => ({ ...prev, color }));
+    setPage(1);
+  };
+
+  const {
+    data: response,
+    isLoading,
+    error,
+  } = useFetchAllProductsQuery(filterProducts);
+
 
   const products = response?.data?.products;
   const totalPages = response?.data?.totalPages;
   const totalProducts = response?.data?.totalProducts;
 
-  const startProducts = (currentPage - 1) * productPerPage + 1;
+  const startProducts = (filterProducts.page - 1) * filterProducts.limit + 1;
   const endProducts = products
-    ? startProducts + productPerPage - 1 < totalProducts
-      ? startProducts + productPerPage - 1
+    ? startProducts + filterProducts.limit - 1 < totalProducts
+      ? startProducts + filterProducts.limit - 1
       : totalProducts
     : 0;
 
-  const {data:categoryResponse,isLoading:categoryLoading,error:errorLoading} = useGetAllCategoryQuery({});
+  const {
+    data: categoryResponse,
+    isLoading: categoryLoading,
+    error: errorLoading,
+  } = useGetAllCategoryQuery({});
   const cateGories = categoryResponse?.data;
- 
-  
- 
+
   const colors = [
     { name: "Black", code: "#000000" },
     { name: "Red", code: "#EF4444" },
@@ -77,7 +98,7 @@ const ShopPage = () => {
                       Filters
                     </h2>
                   </div>
-                  <button className="text-xs text-primary hover:text-secondary font-medium">
+                  <button onClick={clearFilters} className="text-xs cursor-pointer text-primary hover:text-secondary font-medium">
                     Clear All
                   </button>
                 </div>
@@ -86,7 +107,7 @@ const ShopPage = () => {
               {/* Filter Content */}
               <div className="p-4 space-y-5">
                 {/* Categories Filter - Radio Inputs */}
-                
+
                 <div>
                   <h3 className="font-semibold text-sm text-gray-900 mb-3">
                     Categories
@@ -99,7 +120,8 @@ const ShopPage = () => {
                           type="radio"
                           name="category"
                           value="All"
-                          onChange={()=>setSelectedCategory("All")}
+                          checked={filterProducts.category == "All"}
+                          onChange={() => setCategoryHandle("All")}
                           className="h-4 w-4 text-primary border-gray-300 focus:ring-primary"
                           defaultChecked
                         />
@@ -118,8 +140,9 @@ const ShopPage = () => {
                           <input
                             type="radio"
                             name="category"
+                            checked={filterProducts.category == category._id}
                             value={category._id}
-                            onChange={()=>setSelectedCategory(category._id)}
+                            onChange={() => setCategoryHandle(category._id)}
                             className="h-4 w-4 text-primary border-gray-300 focus:ring-primary"
                           />
                           <span className="text-sm text-gray-700 group-hover:text-primary transition-colors">
@@ -144,6 +167,7 @@ const ShopPage = () => {
                           placeholder="Min"
                           name="minPrice"
                           onChange={SetPriceRangeHandle}
+                          value={filterProducts.minPrice}
                           className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                         />
                       </div>
@@ -154,11 +178,11 @@ const ShopPage = () => {
                           placeholder="Max"
                           name="maxPrice"
                           onChange={SetPriceRangeHandle}
+                          value={filterProducts.maxPrice}
                           className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                         />
                       </div>
                     </div>
-
                   </div>
                 </div>
 
@@ -169,25 +193,28 @@ const ShopPage = () => {
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     <button
-                    className={`relative w-8 h-8 rounded-full border-2 transition-all hover:scale-110 text-xs ${
-                          color === "All"
-                            ? "border-primary"
-                            : "border-transparent"
-                        }`}
-                     onClick={()=>SetColor("All")}>All</button>
+                      className={`relative w-8 h-8 rounded-full border-2 transition-all hover:scale-110 text-xs ${
+                        filterProducts.color === "All"
+                          ? "border-primary"
+                          : "border-transparent"
+                      }`}
+                      onClick={() => changeColorHandle("All")}
+                    >
+                      All
+                    </button>
                     {colors.map((item) => (
                       <button
-                      onClick={()=>SetColor(item.name)}
+                        onClick={() => changeColorHandle(item.name)}
                         key={item.name}
                         className={`relative w-8 h-8 rounded-full border-2 transition-all hover:scale-110 ${
-                          item.name === color
+                          item.name === filterProducts.color
                             ? "border-primary"
                             : "border-transparent"
                         }`}
                         style={{ backgroundColor: item.code }}
                         title={item.name}
                       >
-                        {color.code === "#FFFFFF" && (
+                        {filterProducts.color.code === "#FFFFFF" && (
                           <span className="absolute inset-0 border border-gray-200 rounded-full"></span>
                         )}
                       </button>
@@ -240,9 +267,15 @@ const ShopPage = () => {
             )}
 
             {/* Pagination */}
+            {totalPages &&
             <div className="mt-10 flex justify-center">
               <nav className="flex items-center space-x-1">
-                <button className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white hover:border-primary transition text-sm">
+                <button
+                  disabled={filterProducts.page == 1}
+                  onClick={()=>setPage(filterProducts.page-1)}
+
+                  className={`w-8 h-8  rounded-lg border border-gray-300 flex items-center justify-center text-gray-600  transition text-sm ${filterProducts.page == 1 ? "opacity-40 " : "hover:bg-primary hover:text-white hover:border-primary cursor-pointer"}`}
+                >
                   <svg
                     className="h-4 w-4"
                     fill="none"
@@ -257,23 +290,23 @@ const ShopPage = () => {
                     />
                   </svg>
                 </button>
-                <button className="w-8 h-8 rounded-lg bg-primary text-white text-sm font-medium">
-                  1
-                </button>
-                <button className="w-8 h-8 rounded-lg border border-gray-300 text-gray-700 hover:bg-primary hover:text-white hover:border-primary transition text-sm">
-                  2
-                </button>
-                <button className="w-8 h-8 rounded-lg border border-gray-300 text-gray-700 hover:bg-primary hover:text-white hover:border-primary transition text-sm">
-                  3
-                </button>
-                <button className="w-8 h-8 rounded-lg border border-gray-300 text-gray-700 hover:bg-primary hover:text-white hover:border-primary transition text-sm">
-                  4
-                </button>
-                <span className="text-gray-500 text-sm">...</span>
-                <button className="w-8 h-8 rounded-lg border border-gray-300 text-gray-700 hover:bg-primary hover:text-white hover:border-primary transition text-sm">
-                  10
-                </button>
-                <button className="w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white hover:border-primary transition text-sm">
+                {[...Array(totalPages)].map((_, index) => (
+                  <button
+                    onClick={()=>setPage(index+1)}
+                    key={index}
+                    className={`w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white hover:border-pr imary transition text-sm cursor-pointer ${
+                      filterProducts.page == index + 1 ? "bg-primary text-white" : ""
+                    }`}
+                  >
+                    {index + 1}
+                  </button>
+                ))}
+
+                <button
+                  disabled={totalPages == filterProducts.page}
+                  onClick={() => setPage(filterProducts.page +1)}
+                  className={`w-8 h-8 rounded-lg border border-gray-300 flex items-center justify-center text-gray-600  transition text-sm ${totalPages == filterProducts.page ? "opacity-40 " : "hover:bg-primary hover:text-white hover:border-primary cursor-pointer "}`}
+                >
                   <svg
                     className="h-4 w-4"
                     fill="none"
@@ -290,6 +323,7 @@ const ShopPage = () => {
                 </button>
               </nav>
             </div>
+            }
           </div>
         </div>
       </div>

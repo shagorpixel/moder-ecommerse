@@ -6,6 +6,7 @@ import CategoryPage from "../pages/Category/CategoryPage";
 import ErrorePage from "../components/ErrorePage";
 import LoginPage from "../components/LoginPage";
 import RegisterPage from "../components/RegisterPage";
+import SingleProductPage from "../pages/singleProduct/SingleProduct";
 const router = createBrowserRouter([
     {
         path:'/',
@@ -20,6 +21,10 @@ const router = createBrowserRouter([
             {
                 path:'/shop',
                 element:<ShopPage />
+            },
+            {
+                path:'/product/:id',
+                element:<SingleProductPage />
             },
             {
                 path:'/category/:id',

@@ -2,10 +2,21 @@ import React, { useState } from "react";
 import productsData from "../../data/data";
 import { HiOutlineSparkles, HiOutlineArrowRight } from "react-icons/hi";
 import ProductsCards from "../shop/ProductsCards";
+import { useFetchAllProductsQuery } from "../../redux/Feater/Product/productApi";
 
 const TreandingProduct = () => {
-  // Get top trending products (highest rated and in stock)
+
   const [visibleProducts,setVisibleProducts] = useState(4);
+
+  const {
+    data:response,
+    isLoading,
+    error,
+  } = useFetchAllProductsQuery({limit:visibleProducts});
+  const products = response?.data.products;
+
+  // Get top trending products (highest rated and in stock)
+  
   const loadMoreHandeler = ()=>{
     setVisibleProducts(prev=>prev+4);
   }
@@ -38,12 +49,12 @@ const TreandingProduct = () => {
           </p>
         </div>
 
-        <ProductsCards products={productsData.slice(0,visibleProducts)} />
+        <ProductsCards products={products} />
 
         {/* Bottom CTA */}
         <div className="text-center">
           {visibleProducts<productsData.length &&
-          <button className="inline-flex items-center space-x-3 bg-gray-900 text-white px-8 py-4 rounded-full font-semibold hover:bg-gray-800 transition-colors shadow-xl group" onClick={loadMoreHandeler}>
+          <button className="inline-flex items-center space-x-3 bg-gray-900 text-white px-8 py-4 rounded-full font-semibold hover:bg-gray-800 transition-colors shadow-xl group cursor-pointer" onClick={loadMoreHandeler}>
             <span>Load More</span>
             <HiOutlineArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
           </button> }

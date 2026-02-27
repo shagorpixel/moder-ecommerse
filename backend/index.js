@@ -6,10 +6,11 @@ import userRouter from "./src/users/user.route.js";
 import categoryRoute from "./src/category/category.route.js";
 import productRoute from "./src/products/product.route.js";
 import reviewRoute from "./src/reviews/review.route.js";
+import cookieParser from "cookie-parser";
 const PORT = process.env.PORT || 5000;
 const app = express();
 app.use(express.json());
-
+app.use(cookieParser())
 app.use(cors({
     credentials:true,
     origin:"http://localhost:5173"

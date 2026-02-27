@@ -76,7 +76,7 @@ const getSingleProduct = async (req, res) => {
     if (!product) {
       errorResponse(res, 404, "Product Not Found");
     }
-    const reviews = await ReviewModel.find({ product: product._id });
+    const reviews = await ReviewModel.find({ product: product._id }).populate("user","name");
     successResponse(res, 200, "Product Find Successfully", {
       product,
       reviews,

@@ -19,7 +19,7 @@ const reviewSchema = new mongoose.Schema({
         required:true,
         ref:"Product"
     }
-})
+},{timestamps:true})
 
 const ReviewModel = mongoose.models.ReviewModel || mongoose.model("Review",reviewSchema)
 export default ReviewModel;

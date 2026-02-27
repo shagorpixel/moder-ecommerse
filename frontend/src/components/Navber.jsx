@@ -7,6 +7,7 @@ import { HiOutlineUser } from "react-icons/hi";
 import { useDispatch, useSelector } from "react-redux";
 import { useLogOutUserMutation } from "../redux/Feater/auth/authApi";
 import { removeUserFromLocalStorage } from "../redux/Feater/auth/authSlice";
+import CartSideber from "./CartSideber";
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -29,10 +30,13 @@ const Navbar = () => {
       alert(error.message || "Logout failed. Please try again.");
     }
   }
-
+  const [isCartSideberOpen,setIsCartSideberOpen] = useState(false);
   const toggleisUserDropdown = () => {
     setIsUserDropdownOpen(prev=>!prev);
   };
+  // cart Products Selector
+  const {products} = useSelector(state=>state.cart);
+  
   const userDropdownMenus = [
     { label: "Dashboard", path: "/dashboard" },
     { label: "Profile", path: "/dashboard/profile" },
@@ -63,6 +67,10 @@ const Navbar = () => {
   ];
 
   return (
+    <>
+    {isCartSideberOpen &&
+    <CartSideber setIsCartSideberOpen={setIsCartSideberOpen} />
+    }
     <nav className="bg-white shadow-md sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
@@ -81,9 +89,9 @@ const Navbar = () => {
             </button>
             {/* Brand Logo */}
             <div className="flex-shrink-0 ml-2 lg:ml-0">
-              <a href="/" className="text-2xl font-bold text-gray-800">
+              <Link to="/" className="text-2xl font-bold text-gray-800">
                 Alltime<span className="text-primary">Bazar</span>
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -129,10 +137,10 @@ const Navbar = () => {
           {/* Icons: Cart and User */}
           <div className="flex items-center space-x-4 relative">
             {/* Cart Icon */}
-            <button className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full relative">
+            <button onClick={()=>setIsCartSideberOpen(true)} className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full relative cursor-pointer">
               <HiOutlineShoppingCart className="h-5 w-5" />
               <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-500 rounded-full">
-                3
+                {products.length}
               </span>
             </button>
 
@@ -234,8 +242,8 @@ const Navbar = () => {
         )}
         
       </div>
-      
     </nav>
+    </>
   );
 };
 
